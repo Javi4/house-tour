@@ -2,9 +2,9 @@
 
 Modelo 3D del apartamento (Three.js, un único `index.html`).
 
-- Vista en planta, casa de muñecas e interior del salón
-- Modo día / noche
-- **▶ House tour**: recorrido automático habitación por habitación
-- **⏺ Grabar vídeo**: graba el recorrido en el navegador (MP4/WebM, 1080p)
+- Planta, casa de muñecas y paseo por cada estancia (arrastra para mirar, toca el suelo para ir, o W A S D)
+- Día, atardecer y noche, con la luz precalculada por trazado de rayos
+- **House tour**: recorrido automático habitación por habitación
+- **Guardar vídeo**: crea el recorrido en MP4 a 1080p desde el navegador
 
 Ver en línea: https://javi4.github.io/house-tour/
