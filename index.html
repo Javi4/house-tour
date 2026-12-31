@@ -49,7 +49,7 @@
 <div id="info" hidden><h2>Superficie útil: 41,8 m²</h2><p>Paredes de 9 pies (2,74 m). Pasos de 91 cm o más, salvo entre TV y mesa de centro y en la cocina junto al pilar.</p>
   <label><input type="checkbox" id="cFur" checked>Mobiliario</label><label><input type="checkbox" id="cLab" checked>Etiquetas</label>
   <p style="margin:10px 0 0">Dentro: arrastra para mirar, toca el suelo para ir, o camina con W A S D y las flechas. <span id="fps"></span></p></div>
-<nav class="card" id="nav" aria-label="Vistas"><button data-go="planta">Planta</button><button data-go="casa">Casa de muñecas</button><i></i><button data-go="recibidor">Recibidor</button><button data-go="salon">Salón</button><button data-go="cocina">Cocina</button><button data-go="terraza">Terraza</button><button data-go="dormitorio">Dormitorio</button><button data-go="bano">Baño</button></nav>
+<nav class="card" id="nav" aria-label="Vistas"><button data-go="casa">Casa de muñecas</button><button data-go="planta">Planta</button><i></i><button data-go="recibidor">Recibidor</button><button data-go="salon">Salón</button><button data-go="cocina">Cocina</button><button data-go="terraza">Terraza</button><button data-go="dormitorio">Dormitorio</button><button data-go="bano">Baño</button></nav>
 <div class="card" id="stop"><span id="recnote"></span><button id="bStop">Parar</button></div>
 <div id="tip">Arrastra para mirar · toca el suelo para ir</div><div id="toast" role="status"></div>
 <div id="load">Preparando el apartamento…</div>
@@ -957,7 +957,7 @@ const fwd = (y, p) => new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), 
 const aim = (p, l) => { const d = [l[0] - p[0], l[1] - p[1], l[2] - p[2]]; return [Math.atan2(d[0], -d[2]), Math.atan2(d[1], Math.hypot(d[0], d[2]))]; };
 const near = (a, b) => a - Math.round((a - b) / (2 * Math.PI)) * 2 * Math.PI;         // ángulo equivalente más cercano
 const fit = () => Math.min(3.2, Math.max(1, 1.45 / camera.aspect)), vfov = (h) => camera.aspect < 1 ? Math.min(82, h * 1.18) : h;
-const VIEWS = { planta: () => [[CEN.x, 13.6 * fit(), CEN.z + 0.02], [CEN.x, 0, CEN.z], 38], casa: () => [[CEN.x + 3.3 * fit(), 12.4 * fit(), CEN.z + 8.0 * fit()], [CEN.x, 0, CEN.z - 0.25], 38] };
+const VIEWS = { planta: () => [[CEN.x, 13.6 * fit(), CEN.z + 0.02], [CEN.x, 0, CEN.z], 38], casa: () => { const k = camera.aspect < 1 ? fit() : 1.16 * fit(); return [[CEN.x + 3.3 * k, 12.4 * k, CEN.z + 8.0 * k], [CEN.x, 0, CEN.z + 0.1], 38]; } };
 const SPOTS = { salon: [[5.0, EYE, 5.2], [6.02, 0.98, 1.9]], cocina: [[3.96, EYE, 3.92], [3.36, 1.02, 2.0]], terraza: [[3.72, EYE, 2.05], [3.45, 0.95, 0.2]], dormitorio: [[2.30, EYE, 3.25], [1.25, 0.72, 0.5]], bano: [[1.36, EYE, 5.70], [0.52, 0.88, 4.15]], recibidor: [[3.95, EYE, 5.62], [2.0, 1.12, 5.05]] };
 const NAMES = { recibidor: 'Recibidor', salon: 'Salón', cocina: 'Cocina', terraza: 'Terraza', dormitorio: 'Dormitorio', bano: 'Baño' };
 const AREA = { salon: [LIV_W, LIV_D], dormitorio: [BED_W, BED_D], cocina: [KIT_W, KIT_D - TER_D], terraza: [KIT_W, TER_D], bano: [BATH_W, BATH_D], recibidor: [HALL_W, HALL_D] };
@@ -1092,11 +1092,10 @@ const LMT = {};
   const [day, lampB, dayE, lampE, ...lm] = await Promise.all([inflate(BAKE.vDay), inflate(BAKE.vLamp), inflate(BAKE.vDayE), inflate(BAKE.vLampE), ...['tDay', 'tLamp', 'tDayE', 'tLampE'].map(k => loadLM(BAKE[k]))]); [LMT.day, LMT.lamp, LMT.dayE, LMT.lampE] = lm; U.tDay.value = LMT.day; U.tLamp.value = LMT.lamp; bakeScale = BAKE.scale;
   const undelta = (a) => { for (let i = 3; i < a.length; i++) a[i] = (a[i] + a[i - 3]) & 255; return a; };
   buildShell(); buildFurniture({ day: undelta(day), lamp: undelta(lampB), dayE: undelta(dayE), lampE: undelta(lampE) }); buildOutside(); buildMirrors(); buildGrid(); renderer.shadowMap.needsUpdate = true;
-  setMode('orbit'); const v = VIEWS.planta(); camera.position.set(...v[0]); orbit.target.set(...v[1]); camera.fov = v[2]; camera.updateProjectionMatrix(); mark('planta'); setMood(QS.get('luz') in MOODS ? QS.get('luz') : 'dia', true); setMode('orbit'); orbit.update();
+  setMode('orbit'); const v = VIEWS.casa(); camera.position.set(...v[0]); orbit.target.set(...v[1]); camera.fov = v[2]; camera.updateProjectionMatrix(); mark('casa'); setMood(QS.get('luz') in MOODS ? QS.get('luz') : 'dia', true); setMode('orbit'); orbit.update();
   requestAnimationFrame(loop); document.body.classList.add('ready'); window.__ready = true;
-  if (QS.has('sala')) { mark(QS.get('sala')); place(QS.get('sala')); } else if (QS.has('vista')) { const q = VIEWS[QS.get('vista')](); camera.position.set(...q[0]); orbit.target.set(...q[1]); mark(QS.get('vista')); } else if (QS.has('tourAt')) startTour(false); else setTimeout(() => { if (mode === 'orbit' && !fly && !tour && !touched) goRoom('salon'); }, 3200);
+  if (QS.has('sala')) { mark(QS.get('sala')); place(QS.get('sala')); } else if (QS.has('vista')) { const q = VIEWS[QS.get('vista')](); camera.position.set(...q[0]); orbit.target.set(...q[1]); mark(QS.get('vista')); } else if (QS.has('tourAt')) startTour(false);
 })().catch(e => { console.error(e); $('err').hidden = false; });
-let touched = false; for (const t of ['pointerdown', 'wheel', 'keydown']) addEventListener(t, () => touched = true, { passive: true });
 
 </script>
 </body>
